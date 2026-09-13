@@ -1,6 +1,11 @@
 import mongoose from "mongoose";
 
 const userSchema = new mongoose.Schema({
+    userId: {
+        type: String,
+        unique: true,
+        default: null
+    },
     name: {
         type: String,
         required: true
