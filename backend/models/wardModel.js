@@ -30,7 +30,7 @@ const wardSchema = new mongoose.Schema({
      type: Date, 
      default: Date.now 
     }
-})
+},{timestamps:true})
 
 const Ward = mongoose.models.ward || mongoose.model('ward', wardSchema)
 export default Ward

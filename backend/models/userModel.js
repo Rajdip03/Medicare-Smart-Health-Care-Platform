@@ -16,7 +16,7 @@ const userSchema = new mongoose.Schema({
     resetPasswordExpires: { type: Date, default: null },
     favorites: { type: Array, default: [] }, // array of doctor ids
     notifyOnFavorite: { type: Boolean, default: true }
-});
+},{timestamps:true});
 
 const userModel = mongoose.models.user || mongoose.model('user', userSchema);
 

@@ -66,7 +66,7 @@ const appointmentSchema = new mongoose.Schema({
         enum: ['pending', 'approved', 'completed', 'cancelled'], 
         default: 'pending' 
     }
-});
+},{timestamps:true});
 
 const appointmentModel =
     mongoose.models.appointment ||
