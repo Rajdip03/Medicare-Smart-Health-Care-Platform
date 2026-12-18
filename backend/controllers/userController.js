@@ -216,13 +216,13 @@ const bookAppointment = async (req, res) => {
   try {
     const { userId, docId, slotDate, slotTime } = req.body
 
-    if (!userId || !docId || !slotDate || !slotTime) return res.json({ success: false, message: 'Missing data' })
+    if (!userId || !docId || !slotDate || !slotTime) return res.status(400).json({ success: false, message: 'Missing data' })
 
     const docData = await doctorModel.findById(docId).select('-password')
-    if (!docData) return res.json({ success: false, message: 'Doctor not found' })
+    if (!docData) return res.status(404).json({ success: false, message: 'Doctor not found' })
 
     if (!docData.available) {
-      return res.json({ success: false, message: 'Doctor not available' })
+      return res.status(404).json({ success: false, message: 'Doctor not available' })
     }
 
     let slots_booked = docData.slots_booked || {}
@@ -243,7 +243,7 @@ const bookAppointment = async (req, res) => {
 
     // ensure user exists
     if (!userData) {
-      return res.json({ success: false, message: 'appointment validation failed' })
+      return res.status(422).json({ success: false, message: 'appointment validation failed' })
     }
 
     delete docData.slots_booked
@@ -285,11 +285,10 @@ const bookAppointment = async (req, res) => {
       paymentStatus: newAppointment.payment || false
     })
 
-    res.json({ success: true, message: 'Appointment Booked' })
+    return res.status(200).json({ success: true, message: 'Appointment Booked' })
 
   } catch (error) {
-    console.log(error)
-    res.json({ success: false, message: error.message })
+    return res.status(400).json({ success: false, message: error.message })
   }
 }
 
@@ -300,11 +299,10 @@ const listAppointment = async (req, res) => {
     const { userId } = req.body
     const appointments = await appointmentModel.find({ userId })
 
-    res.json({ success: true, appointments })
+   return res.status(200).json({ success: true, appointments })
 
   } catch (error) {
-    console.log(error)
-    res.json({ success: false, message: error.message })
+    res.status(400).json({ success: false, message: error.message })
   }
 }
 
@@ -334,12 +332,10 @@ const cancelAppointment = async (req, res) => {
 
     await doctorModel.findByIdAndUpdate(docId, { slots_booked })
 
-    res.json({ success: true, message: 'Appointment Cancelled' })
-
+    return res.status(200).json({ success: true, message: 'Appointment Cancelled' })
 
   } catch (error) {
-    console.log(error);
-    res.json({ success: false, message: error.message });
+    return res.status(400).json({ success: false, message: error.message });
   }
 };
 
