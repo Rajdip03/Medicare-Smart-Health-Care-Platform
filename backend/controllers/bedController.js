@@ -7,10 +7,10 @@ import User from '../models/userModel.js'
 const listWards = async (req, res) => {
   try {
     const wards = await Ward.find({})
-    res.json({ success: true, wards })
+    res.status(200).json({ success: true, wards })
   } catch (error) {
     console.log(error)
-    res.json({ success: false, message: error.message })
+    res.status(400).json({ success: false, message: error.message })
   }
 }
 
@@ -20,10 +20,13 @@ const createWard = async (req, res) => {
     if (!name) return res.json({ success: false, message: 'Name required' })
     const ward = new Ward({ name, type, capacity, location, notes })
     await ward.save()
-    res.json({ success: true, ward })
+    res.status(200).json({
+      success: true,
+      message: 'ward create successfully',
+      ward
+    })
   } catch (error) {
-    console.log(error)
-    res.json({ success: false, message: error.message })
+    res.status(400).json({ success: false, message: error.message })
   }
 }
 
@@ -32,11 +35,14 @@ const updateWard = async (req, res) => {
     const { id } = req.params
     const update = req.body
     const ward = await Ward.findByIdAndUpdate(id, update, { new: true })
-    if (!ward) return res.json({ success: false, message: 'Ward not found' })
-    res.json({ success: true, ward })
+    if (!ward) return res.status(404).json({ success: false, message: 'Ward not found' })
+    res.status(200).json({
+      success: true,
+      message: 'ward updated successfully',
+      ward
+    })
   } catch (error) {
-    console.log(error)
-    res.json({ success: false, message: error.message })
+    res.status(400).json({ success: false, message: error.message })
   }
 }
 
@@ -44,10 +50,12 @@ const deleteWard = async (req, res) => {
   try {
     const { id } = req.params
     await Ward.findByIdAndDelete(id)
-    res.json({ success: true })
+    res.status(200).json({
+      success: true,
+      message: 'ward deleted successfully',
+    })
   } catch (error) {
-    console.log(error)
-    res.json({ success: false, message: error.message })
+    res.status(400).json({ success: false, message: error.message })
   }
 }
 
@@ -60,10 +68,9 @@ const listBeds = async (req, res) => {
     if (status) filter.status = status
     // populate ward and patient details for admin convenience
     const beds = await Bed.find(filter).populate('wardId', 'name').populate('patientId', 'name phone email')
-    res.json({ success: true, beds })
+    res.status(200).json({ success: true, beds })
   } catch (error) {
-    console.log(error)
-    res.json({ success: false, message: error.message })
+    res.status(400).json({ success: false, message: error.message })
   }
 }
 
@@ -73,10 +80,13 @@ const createBed = async (req, res) => {
     if (!wardId || !bedNumber) return res.json({ success: false, message: 'wardId and bedNumber are required' })
     const bed = new Bed({ wardId, bedNumber, type, notes })
     await bed.save()
-    res.json({ success: true, bed })
+    res.status(200).json({
+      success: true,
+      message: 'Bed created Successfully',
+      bed
+    })
   } catch (error) {
-    console.log(error)
-    res.json({ success: false, message: error.message })
+    res.status(400).json({ success: false, message: error.message })
   }
 }
 
@@ -87,10 +97,14 @@ const updateBed = async (req, res) => {
     update.lastUpdated = Date.now()
     const bed = await Bed.findByIdAndUpdate(id, update, { new: true })
     if (!bed) return res.json({ success: false, message: 'Bed not found' })
-    res.json({ success: true, bed })
+    res.status(200).json(
+      {
+        success: true,
+        message: 'Bed updated Successfully',
+        bed
+      })
   } catch (error) {
-    console.log(error)
-    res.json({ success: false, message: error.message })
+    res.status(400).json({ success: false, message: error.message })
   }
 }
 
@@ -98,10 +112,13 @@ const deleteBed = async (req, res) => {
   try {
     const { id } = req.params
     await Bed.findByIdAndDelete(id)
-    res.json({ success: true })
+    res.json(
+      {
+        success: true,
+        message: 'Bed deleted Successfully',
+      })
   } catch (error) {
-    console.log(error)
-    res.json({ success: false, message: error.message })
+    res.status(400).json({ success: false, message: error.message })
   }
 }
 
@@ -140,10 +157,9 @@ const assignBed = async (req, res) => {
     await bed.save()
 
     // return bed with populated patient and ward details
-    const populatedBed = await Bed.findById(bed._id).populate('wardId','name').populate('patientId','name phone email')
+    const populatedBed = await Bed.findById(bed._id).populate('wardId', 'name').populate('patientId', 'name phone email')
     res.json({ success: true, bed: populatedBed })
   } catch (error) {
-    console.log(error)
     res.json({ success: false, message: error.message })
   }
 }
@@ -160,7 +176,7 @@ const unassignBed = async (req, res) => {
     bed.lastUpdated = Date.now()
     await bed.save()
 
-    const populatedBed = await Bed.findById(bed._id).populate('wardId','name').populate('patientId','name phone email')
+    const populatedBed = await Bed.findById(bed._id).populate('wardId', 'name').populate('patientId', 'name phone email')
     res.json({ success: true, bed: populatedBed })
   } catch (error) {
     console.log(error)
