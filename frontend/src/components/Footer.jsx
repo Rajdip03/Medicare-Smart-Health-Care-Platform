@@ -38,7 +38,7 @@ const Footer = () => {
             {/*-------Copyright Text-----*/}
             <div>
                 <hr />
-                <p className='py-5 text-sm text-center  border-t border-t-gray-400'>Copyright © 2025 Project - All Right Reserved.</p>
+                <p className='py-5 text-sm text-center  border-t border-t-gray-400'>Copyright @{newDate().getFullYear()} Project - All Right Reserved.</p>
 
             </div>
         </div>
