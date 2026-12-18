@@ -19,7 +19,7 @@ export const addLabTest = async (req, res) => {
     return res.status(201).send({ success: true, message: 'Lab test added', test });
   } catch (error) {
     console.log(error);
-    return res.status(500).send({ success: false, message: error.message });
+    return res.status(400).send({ success: false, message: error.message });
   }
 }
 
@@ -32,7 +32,7 @@ export const updateLabTest = async (req, res) => {
     return res.send({ success: true, message: 'Lab test updated', test });
   } catch (error) {
     console.log(error);
-    return res.status(500).send({ success: false, message: error.message });
+    return res.status(400).send({ success: false, message: error.message });
   }
 }
 
@@ -44,7 +44,7 @@ export const deleteLabTest = async (req, res) => {
     return res.send({ success: true, message: 'Lab test deleted' });
   } catch (error) {
     console.log(error);
-    return res.status(500).send({ success: false, message: error.message });
+    return res.status(400).send({ success: false, message: error.message });
   }
 }
 
@@ -54,7 +54,7 @@ export const listLabTests = async (req, res) => {
     return res.send({ success: true, tests });
   } catch (error) {
     console.log(error);
-    return res.status(500).send({ success: false, message: error.message });
+    return res.status(400).send({ success: false, message: error.message });
   }
 }
 
@@ -66,7 +66,7 @@ export const getLabTest = async (req, res) => {
     return res.send({ success: true, test });
   } catch (error) {
     console.log(error);
-    return res.status(500).send({ success: false, message: error.message });
+    return res.status(400).send({ success: false, message: error.message });
   }
 }
 
@@ -76,7 +76,7 @@ export const listAllLabTests = async (req, res) => {
     return res.send({ success: true, tests });
   } catch (error) {
     console.log(error);
-    return res.status(500).send({ success: false, message: error.message });
+    return res.status(400).send({ success: false, message: error.message });
   }
 }
 
@@ -90,6 +90,8 @@ export const bookLabTest = async (req, res) => {
 
     const order = await LabOrder.create({ userId, labTestId, scheduleDate, patientName, patientPhone, notes });
 
+    return res.status(201).send({ success: true, message: 'Lab test booked', order });
+        
     // Send confirmation email (failure should not block the booking response)
     try {
       const user = userId ? await User.findById(userId).select('name email phone') : null;
@@ -111,11 +113,8 @@ export const bookLabTest = async (req, res) => {
     } catch (emailErr) {
       console.error('Error sending lab booking email:', emailErr);
     }
-
-    return res.status(201).send({ success: true, message: 'Lab test booked', order });
   } catch (error) {
-    console.log(error);
-    return res.status(500).send({ success: false, message: error.message });
+    return res.status(400).send({ success: false, message: error.message });
   }
 }
 
@@ -129,7 +128,7 @@ export const getUserLabOrders = async (req, res) => {
     return res.send({ success: true, orders });
   } catch (error) {
     console.error('getUserLabOrders error:', error && error.stack ? error.stack : error);
-    return res.status(500).send({ success: false, message: 'Internal server error retrieving user lab orders' });
+    return res.status(400).send({ success: false, message: 'Internal server error retrieving user lab orders' });
   }
 }
 
@@ -143,7 +142,7 @@ export const getAllLabOrders = async (req, res) => {
     if (error && (error.name === 'CastError' || (error.message && error.message.includes('Cast to ObjectId')))) {
       return res.status(400).send({ success: false, message: 'Invalid id in query or data' });
     }
-    return res.status(500).send({ success: false, message: 'Internal server error retrieving lab orders' });
+    return res.status(400).send({ success: false, message: 'Internal server error retrieving lab orders' });
   }
 }
 
@@ -157,7 +156,7 @@ export const updateOrderStatus = async (req, res) => {
     return res.send({ success: true, message: 'Order updated', order });
   } catch (error) {
     console.log(error);
-    return res.status(500).send({ success: false, message: error.message });
+    return res.status(400).send({ success: false, message: error.message });
   }
 }
 
@@ -175,7 +174,7 @@ export const cancelUserLabOrder = async (req, res) => {
     return res.send({ success: true, message: 'Lab order cancelled', order });
   } catch (error) {
     console.error(error);
-    return res.status(500).send({ success: false, message: 'Internal server error' });
+    return res.status(400).send({ success: false, message: 'Internal server error' });
   }
 }
 
@@ -269,7 +268,7 @@ const downloadLabOrderReceipt = async (req, res) => {
 
   } catch (error) {
     console.log(error)
-    res.status(500).json({ success: false, message: error.message })
+    res.status(400).json({ success: false, message: error.message })
   }
 }
 
