@@ -270,8 +270,15 @@ const bookAppointment = async (req, res) => {
     // save new slots data in docData
     await doctorModel.findByIdAndUpdate(docId, { slots_booked })
 
+    // Return success response immediately
+    res.status(201).json({
+      success: true,
+      message: 'Appointment Booked',
+      appointmentId: newAppointment._id
+    });
+    
     // Send appointment confirmation email with full details
-    await sendAppointmentConfirmation({
+    sendAppointmentConfirmation({
       appointmentId: newAppointment._id,
       toEmail: userData.email,
       userName: userData.name,
@@ -285,8 +292,6 @@ const bookAppointment = async (req, res) => {
       paymentStatus: newAppointment.payment || false
     })
 
-    return res.status(200).json({ success: true, message: 'Appointment Booked' })
-
   } catch (error) {
     return res.status(400).json({ success: false, message: error.message })
   }
@@ -299,7 +304,7 @@ const listAppointment = async (req, res) => {
     const { userId } = req.body
     const appointments = await appointmentModel.find({ userId })
 
-   return res.status(200).json({ success: true, appointments })
+    return res.status(200).json({ success: true, appointments })
 
   } catch (error) {
     res.status(400).json({ success: false, message: error.message })
@@ -590,7 +595,7 @@ const sendTestEmail = async (req, res) => {
     }
 
     const result = await sendVerificationEmail(email, 'test_token_12345', 'Test User')
-    
+
     if (result.success) {
       res.json({ success: true, message: 'Test email sent successfully to ' + email })
     } else {
@@ -599,8 +604,8 @@ const sendTestEmail = async (req, res) => {
 
   } catch (error) {
     console.log('Test email error:', error)
-    res.json({ 
-      success: false, 
+    res.json({
+      success: false,
       message: error.message,
       hint: 'Make sure EMAIL_USER and EMAIL_PASSWORD are set correctly in .env file'
     })
